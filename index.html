@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mortgage Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #e6f3fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .calculator {
+      display: flex;
+      background-color: #fff;
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+
+    .form-section, .result-section {
+      padding: 30px;
+    }
+
+    .form-section {
+      width: 320px;
+      border-right: 1px solid #eee;
+    }
+
+    .form-section h2 {
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    .form-group input[type="number"],
+    .form-group input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    .mortgage-type {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .mortgage-type label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border: 2px solid #ddd;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .mortgage-type input[type="radio"] {
+      accent-color: #d6df0a;
+    }
+
+    .calculate-btn {
+      width: 100%;
+      padding: 12px;
+      background-color: #d6df0a;
+      border: none;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .result-section {
+      background-color: #0c2b42;
+      color: white;
+      width: 300px;
+    }
+
+    .result-section h3 {
+      margin-bottom: 20px;
+    }
+
+    .result {
+      font-size: 28px;
+      color: #f6ff00;
+      font-weight: bold;
+    }
+
+    .total-repay {
+      margin-top: 15px;
+      font-size: 16px;
+      color: #ccc;
+    }
+
+    .total-repay strong {
+      color: #fff;
+      display: block;
+      font-size: 20px;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="calculator">
+  <div class="form-section">
+    <h2>Mortgage Calculator</h2>
+    <div class="form-group">
+      <label for="amount">Mortgage Amount</label>
+      <input type="number" id="amount" value="300000">
+    </div>
+    <div class="form-group">
+      <label for="term">Mortgage Term</label>
+      <input type="number" id="term" value="25">
+    </div>
+    <div class="form-group">
+      <label for="rate">Interest Rate (%)</label>
+      <input type="number" id="rate" value="5.25" step="0.01">
+    </div>
+    <div class="form-group">
+      <label>Mortgage Type</label>
+      <div class="mortgage-type">
+        <label><input type="radio" name="type" value="repayment" checked> Repayment</label>
+        <label><input type="radio" name="type" value="interest"> Interest Only</label>
+      </div>
+    </div>
+    <button class="calculate-btn" onclick="calculateMortgage()">Calculate Repayments</button>
+  </div>
+  <div class="result-section">
+    <h3>Your results</h3>
+    <div>
+      <p>Your monthly repayments</p>
+      <p class="result" id="monthly-payment">£1,797.74</p>
+    </div>
+    <div class="total-repay">
+      Total you’ll repay over the term
+      <strong id="total-repayment">£539,322.94</strong>
+    </div>
+  </div>
+</div>
+
+<script>
+  function calculateMortgage() {
+    const amount = parseFloat(document.getElementById('amount').value);
+    const years = parseInt(document.getElementById('term').value);
+    const interestRate = parseFloat(document.getElementById('rate').value) / 100;
+    const type = document.querySelector('input[name="type"]:checked').value;
+
+    const months = years * 12;
+    let monthlyPayment = 0;
+    let totalRepayment = 0;
+
+    if (type === 'repayment') {
+      const monthlyInterestRate = interestRate / 12;
+      monthlyPayment = (amount * monthlyInterestRate) / (1 - Math.pow(1 + monthlyInterestRate, -months));
+      totalRepayment = monthlyPayment * months;
+    } else {
+      monthlyPayment = (amount * (interestRate / 12));
+      totalRepayment = (monthlyPayment * months) + amount;
+    }
+
+    document.getElementById('monthly-payment').textContent = '£' + monthlyPayment.toFixed(2);
+    document.getElementById('total-repayment').textContent = '£' + totalRepayment.toFixed(2);
+  }
+
+  // Auto-calculate on load for demo
+  window.onload = calculateMortgage;
+</script>
+
+</body>
+</html>
